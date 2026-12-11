@@ -35,9 +35,8 @@ afterAll(() => {
 });
 
 const createInput = async (model: Model) => {
-  const { BEDROCK_TEXT_GEN_MODELS } = await import(
-    '../../../lambda/utils/models'
-  );
+  const { BEDROCK_TEXT_GEN_MODELS } =
+    await import('../../../lambda/utils/models');
   const config = BEDROCK_TEXT_GEN_MODELS[model.modelId];
   return config.createConverseCommandInput(
     structuredClone(messages),
@@ -59,12 +58,19 @@ describe('latest-model deployment configuration', () => {
     expect(new Set(parsed.modelIds).size).toBe(parsed.modelIds.length);
   });
 
+  it('uses the supported image default and does not offer new video generation', () => {
+    const parsed = stackInputSchema.parse(context);
+    expect(parsed.imageGenerationModelIds).toEqual([
+      { modelId: 'stability.stable-image-core-v1:1', region: 'us-west-2' },
+    ]);
+    expect(parsed.videoGenerationModelIds).toEqual([]);
+  });
+
   it.each(context.modelIds as string[])(
     'has metadata and a backend handler for %s',
     async (modelId) => {
-      const { BEDROCK_TEXT_GEN_MODELS } = await import(
-        '../../../lambda/utils/models'
-      );
+      const { BEDROCK_TEXT_GEN_MODELS } =
+        await import('../../../lambda/utils/models');
       expect(BEDROCK_TEXT_MODELS).toContain(modelId);
       expect(modelMetadata[modelId].displayName).toBeTruthy();
       expect(BEDROCK_TEXT_GEN_MODELS[modelId]).toBeDefined();

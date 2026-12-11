@@ -22,6 +22,7 @@ import {
   getDynamicFilters,
 } from '@generative-ai-use-cases/common';
 import { streamingChunk } from './streamingChunk';
+import { classifyStreamingError } from './streamingError';
 import { verifyToken } from './auth';
 import { initBedrockAgentRuntimeClient } from './bedrockClient';
 
@@ -129,7 +130,9 @@ const getExplicitFilters = async (
   idToken?: string
 ): Promise<RetrievalFilter | undefined> => {
   const payload = await verifyToken(idToken || '');
-  if (!payload) return undefined;
+  // The hidden and user-attribute filters are access rules, so a request
+  // whose token cannot be verified is refused rather than run unfiltered.
+  if (!payload) throw new Error('Invalid id token');
 
   const dynamicFilters: RetrievalFilter[] = getDynamicFilters(payload);
 
@@ -357,16 +360,18 @@ $output_format_instructions$`;
           errorCode: 'THROTTLING',
         });
       } else if (e instanceof DependencyFailedException) {
+        // Not an access problem: a resource it calls (e.g. an action group's
+        // Lambda function) failed (#912)
         yield streamingChunk({
           text: '',
           stopReason: 'error',
-          errorCode: 'ACCESS_DENIED',
+          errorCode: 'DEPENDENCY_FAILED',
         });
       } else {
         yield streamingChunk({
           text: '',
           stopReason: 'error',
-          errorCode: 'UNKNOWN_ERROR',
+          errorCode: classifyStreamingError(e),
         });
       }
     }

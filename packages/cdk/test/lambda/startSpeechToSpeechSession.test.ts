@@ -1,4 +1,4 @@
-import { APIGatewayProxyEvent } from 'aws-lambda';
+import { invokeHandler, InvokeParams } from './api/testApp';
 import { LambdaClient } from '@aws-sdk/client-lambda';
 import { handler } from '../../lambda/startSpeechToSpeechSession';
 
@@ -9,8 +9,7 @@ jest.mock('@aws-sdk/client-lambda', () => {
 const send = jest.fn();
 (LambdaClient as unknown as jest.Mock).mockImplementation(() => ({ send }));
 
-const request = (body: object) =>
-  ({ body: JSON.stringify(body) }) as APIGatewayProxyEvent;
+const request = (body: object): InvokeParams => ({ method: 'POST', body });
 
 const speechModelIds = ['amazon.nova-2-5-sonic', 'amazon.nova-2-sonic-v1:0'];
 
@@ -20,13 +19,15 @@ const invokedPayload = () =>
 
 describe.each(speechModelIds)('startSpeechToSpeechSession (%s)', (modelId) => {
   const model = { type: 'bedrock', modelId };
+
   beforeEach(() => {
     send.mockReset();
     send.mockResolvedValue({});
   });
 
   it('passes a voice of the model to the task', async () => {
-    const res = await handler(
+    const res = await invokeHandler(
+      handler,
       request({ channel: 'ch', model, voiceId: 'matthew' })
     );
     expect(res.statusCode).toBe(200);
@@ -38,7 +39,7 @@ describe.each(speechModelIds)('startSpeechToSpeechSession (%s)', (modelId) => {
   });
 
   it('accepts a request without a voice', async () => {
-    const res = await handler(request({ channel: 'ch', model }));
+    const res = await invokeHandler(handler, request({ channel: 'ch', model }));
     expect(res.statusCode).toBe(200);
     expect(invokedPayload().voiceId).toBeUndefined();
   });
@@ -50,7 +51,10 @@ describe.each(speechModelIds)('startSpeechToSpeechSession (%s)', (modelId) => {
     // greta is a Nova Sonic v1 voice, not a Nova 2 Sonic one
     ['a voice of another model', 'greta'],
   ])('rejects %s without starting the task', async (_, voiceId) => {
-    const res = await handler(request({ channel: 'ch', model, voiceId }));
+    const res = await invokeHandler(
+      handler,
+      request({ channel: 'ch', model, voiceId })
+    );
     expect(res.statusCode).toBe(400);
     expect(send).not.toHaveBeenCalled();
   });
