@@ -1,6 +1,10 @@
 import { Model, UnrecordedMessage } from 'generative-ai-use-cases';
 
 const OPENAI_GPT_IDS = [
+  'global.openai.gpt-6.2-sol',
+  'global.openai.gpt-6.2-astra',
+  'us.openai.gpt-6.2-sol',
+  'us.openai.gpt-6.2-astra',
   'global.openai.gpt-6.1-sol',
   'us.openai.gpt-6.1-sol',
   'global.openai.gpt-6.1-terra',
@@ -41,9 +45,8 @@ afterAll(() => {
 });
 
 const createInput = async (model: Model, id: string) => {
-  const { BEDROCK_TEXT_GEN_MODELS } = await import(
-    '../../../lambda/utils/models'
-  );
+  const { BEDROCK_TEXT_GEN_MODELS } =
+    await import('../../../lambda/utils/models');
   const config = BEDROCK_TEXT_GEN_MODELS[model.modelId];
   return config.createConverseCommandInput(
     messages,
@@ -54,13 +57,12 @@ const createInput = async (model: Model, id: string) => {
   );
 };
 
-describe('OpenAI GPT-6.1 / GPT-6 / GPT-5.6', () => {
+describe('OpenAI GPT-6.2 / GPT-6.1 / GPT-6 / GPT-5.6', () => {
   it.each(OPENAI_GPT_IDS)(
     'should be a supported text model: %s',
     async (id) => {
-      const { BEDROCK_TEXT_MODELS } = await import(
-        '@generative-ai-use-cases/common'
-      );
+      const { BEDROCK_TEXT_MODELS } =
+        await import('@generative-ai-use-cases/common');
       expect(BEDROCK_TEXT_MODELS).toContain(id);
     }
   );

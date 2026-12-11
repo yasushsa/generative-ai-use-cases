@@ -30,7 +30,7 @@
     "ragKnowledgeBaseStorageType": "opensearch",
     "ragKnowledgeBaseStandbyReplicas": false,
     "ragKnowledgeBaseAdvancedParsing": false,
-    "ragKnowledgeBaseAdvancedParsingModelId": "anthropic.claude-3-sonnet-20240229-v1:0",
+    "ragKnowledgeBaseAdvancedParsingModelId": "global.anthropic.claude-sonnet-4-6",
     "ragKnowledgeBaseBinaryVector": false,
     "embeddingModelId": "amazon.titan-embed-text-v2:0",
     "rerankingModelId": null,
@@ -46,12 +46,15 @@
       "global.anthropic.claude-opus-5-5",
       "global.anthropic.claude-sonnet-5-5",
       "global.anthropic.claude-haiku-5-5",
+      "global.openai.gpt-6.2-sol",
+      "global.openai.gpt-6.2-astra",
       "global.openai.gpt-6.1-sol",
       "global.openai.gpt-6.1-terra",
       "global.moonshotai.kimi-k3.1",
       "global.anthropic.claude-opus-5",
       "global.anthropic.claude-sonnet-5",
       "global.anthropic.claude-fable-5",
+      "global.anthropic.claude-fable-5-2",
       "google.gemma-3-27b-it",
       "global.anthropic.claude-sonnet-4-6",
       "global.anthropic.claude-opus-4-8",
@@ -61,8 +64,10 @@
       "global.amazon.nova-2-lite-v1:0",
       "us.deepseek.r1-v1:0"
     ],
-    "imageGenerationModelIds": ["amazon.nova-canvas-v1:0"],
-    "videoGenerationModelIds": ["amazon.nova-reel-v1:0"],
+    "imageGenerationModelIds": [
+      { "modelId": "stability.stable-image-core-v1:1", "region": "us-west-2" }
+    ],
+    "videoGenerationModelIds": [],
     "speechToSpeechModelIds": [
       "amazon.nova-2-5-sonic",
       "amazon.nova-2-sonic-v1:0"
@@ -102,6 +107,8 @@
     "closedNetworkVpcIpv4Cidr": "10.0.0.0/16",
     "closedNetworkVpcId": null,
     "closedNetworkSubnetIds": null,
+    "closedNetworkVpcEndpointAzs": null,
+    "closedNetworkApiGatewayVpcEndpointIds": null,
     "closedNetworkCertificateArn": null,
     "closedNetworkDomainName": null,
     "closedNetworkCreateTestEnvironment": true,

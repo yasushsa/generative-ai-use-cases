@@ -24,6 +24,22 @@ import { MeetingMinutesCustomPrompt } from './meetingMinutesCustomPrompt';
 export type StreamingErrorCode =
   | 'THROTTLING'
   | 'ACCESS_DENIED'
+  // A resource the agent or knowledge base calls failed (DependencyFailedException),
+  // e.g. an action group's Lambda function
+  | 'DEPENDENCY_FAILED'
+  // Request rejected by Bedrock as invalid (ValidationException), by cause
+  | 'INVALID_FILE_NAME'
+  | 'DUPLICATE_FILE_NAME'
+  | 'TOO_MANY_DOCUMENTS'
+  | 'DOCUMENT_TOO_LARGE'
+  | 'IMAGE_TOO_LARGE'
+  | 'IMAGE_DIMENSIONS_TOO_LARGE'
+  | 'UNSUPPORTED_FILE_TYPE'
+  | 'CONTEXT_TOO_LONG'
+  | 'EMPTY_MESSAGE'
+  // Attachments read from S3 before calling the model
+  | 'ATTACHMENT_NOT_FOUND'
+  | 'ATTACHMENTS_TOO_LARGE'
   | 'UNKNOWN_ERROR';
 
 export type StreamingChunk = {
@@ -141,19 +157,18 @@ export type RetrieveKnowledgeBaseRequest = {
 
 export type RetrieveKnowledgeBaseResponse = RetrieveCommandOutputKnowledgeBase;
 
-export type S3Type = 'default' | 'knowledgeBase' | 'agentcore';
-
 export type BucketInfo = {
   bucketName: string;
   region: string;
 };
 
+/**
+ * `GET /file/url`: a file or cited document shown to the caller.
+ * `shareId` names the shared chat that shows it.
+ */
 export type GetFileDownloadSignedUrlRequest = {
-  bucketName: string;
-  filePrefix: string;
-  region?: string;
-  contentType?: string;
-  s3Type?: S3Type;
+  uri: string;
+  shareId?: string;
 };
 
 export type GetFileDownloadSignedUrlResponse = string;
@@ -174,7 +189,7 @@ export type GenerateVideoResponse = VideoJob;
 export type ListVideoJobsResponse = Pagination<VideoJob>;
 
 export type DeleteFileRequest = {
-  fileName: string;
+  key: string;
 };
 export type DeleteFileResponse = null;
 
@@ -183,6 +198,9 @@ export type StartTranscriptionRequest = {
   speakerLabel: boolean;
   maxSpeakers: number;
   languageCode?: string;
+  // Candidates for automatic language identification (used when languageCode
+  // is not set); the user's setting
+  languageOptions?: string[];
 };
 
 export type StartTranscriptionResponse = {
